@@ -63,7 +63,9 @@ services:
 
   relay-ws:
     image: ghcr.io/hiero-ledger/hiero-json-rpc-relay:${RELAY_VERSION}
-    command: start:ws
+    # relay >= 0.80 images use `node` as ENTRYPOINT (was `npm run`), so the old `start:ws`
+    # script name no longer works; `start:ws` was RPC_HTTP_ENABLED=false RPC_WS_ENABLED=true node dist/index.js
+    command: dist/index.js
     healthcheck:
       disable: true
       # test: ["CMD", "bash", "-c", "timeout 5 bash -c 'exec 3<>/dev/tcp/localhost/8547; printf \"GET /health/liveness HTTP/1.0\\r\\n\\r\\n\" >&3; grep -q 200 <&3'"]
@@ -73,6 +75,8 @@ services:
       # retries: 3
     environment:
       HEALTHCHECK_PORT: 8547
+      RPC_HTTP_ENABLED: false
+      RPC_WS_ENABLED: true
 
       REDIS_ENABLED: true
       REDIS_URL: "redis://relay-redis:6379"
